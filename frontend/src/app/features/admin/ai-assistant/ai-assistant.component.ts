@@ -35,7 +35,7 @@ interface ChatEntry {
               <div class="question">{{ entry.question }}</div>
               <div class="response" *ngIf="entry.result as result">
                 <div class="answer"><mat-icon>smart_toy</mat-icon><span>{{ result.answer }}</span></div>
-                <div class="table-wrap" *ngIf="result.rows.length && result.columns.length > 1">
+                <div class="table-wrap" *ngIf="result.rows.length > 1 || result.columns.length > 1">
                   <table>
                     <thead><tr><th *ngFor="let column of result.columns">{{ column }}</th></tr></thead>
                     <tbody><tr *ngFor="let row of result.rows"><td *ngFor="let column of result.columns">{{ row[column] ?? '—' }}</td></tr></tbody>
