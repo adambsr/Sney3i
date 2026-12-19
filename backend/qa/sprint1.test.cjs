@@ -69,7 +69,10 @@ test('SNY-22 / SNY-8 - seuil de 48 heures (avant et à partir du seuil)', async 
   const early = await user(), boundary = await user();
   const a = await profile(early,'rejected',new Date(Date.now()-(48*3600-60)*1000));
   await profile(boundary,'rejected',new Date(Date.now()-48*3600*1000));
-  await call('POST', '/prestataires/application', { token: await login(early), body: await application(), expect: 400 });
+  const denied = await call('POST', '/prestataires/application', { token: await login(early), body: await application(), expect: 400 });
+  assert.equal(denied.error.message, 'Reapplication cooldown is 48 hours');
+  assert.ok(denied.error.remaining_seconds > 0 && denied.error.remaining_seconds <= 60);
+  assert.equal(denied.error.retry_at, new Date(new Date((await one('SELECT rejected_at FROM prestataire_profiles WHERE id=$1',[a.id])).rejected_at).getTime() + 48*3600*1000).toISOString());
   assert.equal((await one('SELECT application_status FROM prestataire_profiles WHERE id=$1',[a.id])).application_status,'rejected');
   const again = await call('POST','/prestataires/application',{token:await login(boundary),body:await application(),expect:201});
   assert.equal(again.profile.application_status,'pending');
@@ -102,4 +105,42 @@ test('SNY-23 / SNY-10 - publication, modification propriétaire et pause', async
   assert.equal(Number((await one('SELECT price FROM services WHERE id=$1',[result.id])).price),60);
   await call('DELETE','/services/'+result.id+'?mode=pause',{token});
   assert.ok(!(await call('GET','/services?categoryId='+cat.id)).data.some(s=>s.id===result.id));
+});
+
+test('SNY-22 / SNY-8 - horloge figee exactement a 48h (service compile)', async (t) => {
+  require('reflect-metadata');
+  const { PrestatairesService } = require('../dist/prestataires/prestataires.service.js');
+  const { BadRequestException } = require('@nestjs/common');
+  const rejectedAt = new Date('2026-01-01T00:00:00Z');
+  const threshold = rejectedAt.getTime() + 48 * 3600 * 1000;
+  const makeFixture = () => {
+    const profile = { id:'fixture', user_id:'client', application_status:'rejected',
+      rejected_at:rejectedAt, reapplication_count:0, rejection_reason:'QA' };
+    const saved = [];
+    const repo = { findOne: async () => profile, save: async (p) => { saved.push({...p}); return p; } };
+    const documents = { delete:async()=>{}, create:(d)=>d, save:async(d)=>d };
+    const files = { saveDocument: async()=>({url:'/uploads/qa-fixture.png'}) };
+    return { profile, saved, service:new PrestatairesService(repo,documents,files) };
+  };
+  const clock = t.mock.method(Date, 'now', () => threshold - 60_000);
+  const early = makeFixture();
+  const dto = {title:'QA',bio:'QA fixture',doc_types:['certificate']};
+  const documents = [{originalname:'fixture.png'}];
+  await assert.rejects(early.service.submitApplication('client',dto,documents), error => {
+    assert.ok(error instanceof BadRequestException);
+    assert.equal(error.getStatus(),400);
+    assert.equal(error.getResponse().message,'Reapplication cooldown is 48 hours');
+    assert.equal(error.getResponse().retry_at,new Date(threshold).toISOString());
+    assert.equal(error.getResponse().remaining_seconds,60);
+    return true;
+  });
+  assert.equal(early.profile.application_status,'rejected');
+  assert.equal(early.saved.length,0);
+  clock.mock.mockImplementation(() => threshold);
+  const exact = makeFixture();
+  const result = await exact.service.submitApplication('client',dto,documents);
+  assert.equal(result.mode,'reapply');
+  assert.equal(result.profile.application_status,'pending');
+  assert.equal(result.profile.reapplication_count,1);
+  assert.equal(exact.saved.length,1);
 });
