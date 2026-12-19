@@ -204,6 +204,8 @@ npm run seed
 
 ## API documentation
 
+The optional administrator Text-to-SQL assistant setup, safeguards and evaluation protocol are documented in [backend/AI_ASSISTANT.md](backend/AI_ASSISTANT.md).
+
 The backend includes an interactive Swagger interface and a detailed [API reference](backend/API_DOCUMENTATION.md). Its modules cover authentication, users, providers, categories, services, service requests, reviews, reports and administration.
 
 ## Useful commands

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "top_providers",
+    "question": "Quels sont les cinq prestataires les mieux notés ?",
+    "comparison": "provider_names",
+    "expectedSql": "SELECT provider_name, average_rating, review_count FROM ai_analytics.rated_providers ORDER BY average_rating DESC, review_count DESC, provider_name ASC LIMIT 5"
+  },
+  {
+    "id": "accepted_requests",
+    "question": "Combien de demandes de service ont été acceptées ?",
+    "comparison": "scalar",
+    "expectedSql": "SELECT COUNT(*) AS total FROM ai_analytics.requests WHERE status = 'accepted'"
+  },
+  {
+    "id": "popular_category",
+    "question": "Quelle est la catégorie de services la plus populaire ?",
+    "comparison": "category_names",
+    "expectedSql": "SELECT category_name, request_count FROM ai_analytics.categories WHERE popularity_rank = 1 ORDER BY category_name ASC"
+  },
+  {
+    "id": "providers_by_governorate",
+    "question": "Combien de prestataires sont inscrits dans chaque gouvernorat ?",
+    "comparison": "label_count",
+    "expectedSql": "SELECT governorate, COUNT(*) AS total FROM ai_analytics.providers GROUP BY governorate ORDER BY governorate ASC"
+  },
+  {
+    "id": "pending_reports",
+    "question": "Combien de signalements sont en attente de traitement ?",
+    "comparison": "scalar",
+    "expectedSql": "SELECT COUNT(*) AS total FROM ai_analytics.reports WHERE status = 'unseen'"
+  },
+  {
+    "id": "services_by_status",
+    "question": "Combien de services y a-t-il pour chaque statut ?",
+    "comparison": "label_count",
+    "expectedSql": "SELECT status, COUNT(*) AS total FROM ai_analytics.services GROUP BY status ORDER BY status ASC"
+  }
+]

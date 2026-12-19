@@ -142,7 +142,8 @@ export class DashboardLayoutComponent implements OnInit {
         { label: 'Reviews', icon: 'rate_review', route: '/admin/reviews' },
         { label: 'Categories', icon: 'category', route: '/admin/categories' },
         { label: 'Users', icon: 'people', route: '/admin/users' },
-        { label: 'Reports', icon: 'flag', route: '/admin/reports' }
+        { label: 'Reports', icon: 'flag', route: '/admin/reports' },
+        { label: 'Assistant IA', icon: 'smart_toy', route: '/admin/ai' }
       ];
     }
   }

@@ -22,6 +22,7 @@ import { AdminAction } from './admin/entities/admin-action.entity';
 import { EmailToken } from './auth/entities/email-token.entity';
 import { Report } from './reports/entities/report.entity';
 import { ReportsModule } from './reports/reports.module';
+import { AiModule } from './admin/ai/ai.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { ReportsModule } from './reports/reports.module';
     ReviewsModule,
     AdminModule,
     ReportsModule,
+    AiModule,
   ],
 })
 export class AppModule {}

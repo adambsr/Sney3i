@@ -8,6 +8,7 @@ import { ModerateReviewsComponent } from './moderate-reviews/moderate-reviews.co
 import { AdminServicesComponent } from './admin-services.component';
 import { AdminRequestsComponent } from './admin-requests.component';
 import { AdminReviewsComponent } from './admin-reviews.component';
+import { AiAssistantComponent } from './ai-assistant/ai-assistant.component';
 
 const routes: Routes = [
   { path: '', component: AdminDashboardComponent },
@@ -17,7 +18,8 @@ const routes: Routes = [
   { path: 'reviews', component: AdminReviewsComponent },
   { path: 'categories', component: ManageCategoriesComponent },
   { path: 'users', component: ManageUsersComponent },
-  { path: 'reports', component: ModerateReviewsComponent }
+  { path: 'reports', component: ModerateReviewsComponent },
+  { path: 'ai', component: AiAssistantComponent }
 ];
 
 @NgModule({

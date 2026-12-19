@@ -10,6 +10,7 @@ import { ModerateReviewsComponent } from './moderate-reviews/moderate-reviews.co
 import { AdminServicesComponent } from './admin-services.component';
 import { AdminRequestsComponent } from './admin-requests.component';
 import { AdminReviewsComponent } from './admin-reviews.component';
+import { AiAssistantComponent } from './ai-assistant/ai-assistant.component';
 
 @NgModule({
   declarations: [
@@ -20,7 +21,8 @@ import { AdminReviewsComponent } from './admin-reviews.component';
     ModerateReviewsComponent,
     AdminServicesComponent,
     AdminRequestsComponent,
-    AdminReviewsComponent
+    AdminReviewsComponent,
+    AiAssistantComponent
   ],
   imports: [SharedModule, NgChartsModule, AdminRoutingModule]
 })

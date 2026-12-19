@@ -7,7 +7,10 @@
     "start:dev": "ts-node src/main.ts",
     "build": "tsc -p tsconfig.json",
     "seed": "ts-node src/seed.ts",
-    "test": "echo \"No tests configured yet\""
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "ai:setup": "node scripts/setup-admin-ai.cjs",
+    "ai:evaluate": "node scripts/evaluate-admin-ai.cjs",
+    "ai:review": "node scripts/evaluate-admin-ai.cjs --apply-review"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +34,7 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.20.0",
+    "pgsql-ast-parser": "^12.0.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sharp": "^0.34.5",

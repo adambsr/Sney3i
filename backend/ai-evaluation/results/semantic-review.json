@@ -1,0 +1,43 @@
+{
+  "ranAt": "2026-12-19T17:18:31.007Z",
+  "model": "openai/gpt-oss-20b",
+  "reviewer": "manual inspection of generated SQL against each French question",
+  "assessments": [
+    {
+      "id": "top_providers",
+      "sqlHash": "8ca9ea240e0392fcbe05ace76bf586eb454876109e072fc5d04a5dc6b168404e",
+      "valid": true,
+      "rationale": "Uses rated_providers, ranks by average rating then review count, and limits to five; unrated providers are excluded."
+    },
+    {
+      "id": "accepted_requests",
+      "sqlHash": "a4ee1ceab4573a63e3d71f90a019ce115b5e2499f4e1371dfadab70e8d44d9c0",
+      "valid": true,
+      "rationale": "Counts requests with current status accepted."
+    },
+    {
+      "id": "popular_category",
+      "sqlHash": "01fa6b1754a5d06ed263efe2a5a810f1f9d4e38c8f2b009b8e3dce4f076928ee",
+      "valid": true,
+      "rationale": "Selects popularity_rank 1 from the preaggregated category view, including ties."
+    },
+    {
+      "id": "providers_by_governorate",
+      "sqlHash": "ebaa7db1b28892fb13eca82a95d2116031ba72cb5e5e90126aa10d411705ce64",
+      "valid": true,
+      "rationale": "Groups all providers by the approved governorate field and counts each group."
+    },
+    {
+      "id": "pending_reports",
+      "sqlHash": "b851b2cb593d73d8070d0ff9b79096b7c04556f75677b51ca0047d5ea38e9701",
+      "valid": true,
+      "rationale": "Counts reports whose current status is unseen."
+    },
+    {
+      "id": "services_by_status",
+      "sqlHash": "59725df30c37361315a95352c35729b37d13edf7787a1b27708f4a62f9768740",
+      "valid": true,
+      "rationale": "Groups approved service rows by status and counts each group."
+    }
+  ]
+}

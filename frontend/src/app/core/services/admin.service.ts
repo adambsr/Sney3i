@@ -10,11 +10,25 @@ import { ServiceRequest } from '../../shared/models/request.model';
 import { Review } from '../../shared/models/review.model';
 import { environment } from '../../../environments/environment';
 
+export interface AiAnswer {
+  kind: 'answer' | 'clarification';
+  answer: string;
+  columns: string[];
+  rows: Record<string, string | number | boolean | null>[];
+  sql: string | null;
+  truncated: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly api = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
+
+  askAi(question: string): Observable<AiAnswer> {
+    return this.http.post<{ message: string; data: AiAnswer }>(`${this.api}/admin/ai/ask`, { question })
+      .pipe(map(res => res.data));
+  }
 
   getUsers(): Observable<User[]> {
     return this.http.get<{ message: string; data: User[] }>(`${this.api}/admin/users`)

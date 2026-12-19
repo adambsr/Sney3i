@@ -1,0 +1,462 @@
+{
+  "ranAt": "2026-12-19T17:18:31.007Z",
+  "mode": "full",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "database": "existing local home_service; no reseed",
+  "positive": [
+    {
+      "id": "top_providers",
+      "question": "Quels sont les cinq prestataires les mieux notés ?",
+      "comparison": "provider_names",
+      "expectedSql": "SELECT provider_name, average_rating, review_count FROM ai_analytics.rated_providers ORDER BY average_rating DESC, review_count DESC, provider_name ASC LIMIT 5",
+      "expectedRows": [
+        {
+          "provider_name": "Houda Mansour",
+          "average_rating": "5.00",
+          "review_count": "1"
+        },
+        {
+          "provider_name": "Mouna Jebali",
+          "average_rating": "5.00",
+          "review_count": "1"
+        },
+        {
+          "provider_name": "Emna Sghaier",
+          "average_rating": "4.00",
+          "review_count": "1"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT provider_name , governorate , average_rating , review_count , service_count  FROM ai_analytics.rated_providers    ORDER BY average_rating DESC , review_count DESC , provider_name ASC  LIMIT (5)) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "provider_name": "Houda Mansour",
+          "governorate": "Manouba",
+          "average_rating": "5.00",
+          "review_count": "1",
+          "service_count": "1"
+        },
+        {
+          "provider_name": "Mouna Jebali",
+          "governorate": "Kairouan",
+          "average_rating": "5.00",
+          "review_count": "1",
+          "service_count": "1"
+        },
+        {
+          "provider_name": "Emna Sghaier",
+          "governorate": "Kef",
+          "average_rating": "4.00",
+          "review_count": "1",
+          "service_count": "1"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Uses rated_providers, ranks by average rating then review count, and limits to five; unrated providers are excluded."
+      }
+    },
+    {
+      "id": "accepted_requests",
+      "question": "Combien de demandes de service ont été acceptées ?",
+      "comparison": "scalar",
+      "expectedSql": "SELECT COUNT(*) AS total FROM ai_analytics.requests WHERE status = 'accepted'",
+      "expectedRows": [
+        {
+          "total": "3"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT (count (*) ) AS accepted_requests  FROM ai_analytics.requests   WHERE (status = ('accepted'))  ORDER BY accepted_requests) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "accepted_requests": "3"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Counts requests with current status accepted."
+      }
+    },
+    {
+      "id": "popular_category",
+      "question": "Quelle est la catégorie de services la plus populaire ?",
+      "comparison": "category_names",
+      "expectedSql": "SELECT category_name, request_count FROM ai_analytics.categories WHERE popularity_rank = 1 ORDER BY category_name ASC",
+      "expectedRows": [
+        {
+          "category_name": "Electrical",
+          "request_count": "3"
+        },
+        {
+          "category_name": "Plumbing",
+          "request_count": "3"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT category_name  FROM ai_analytics.categories   WHERE (popularity_rank = (1))  ORDER BY category_name) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "category_name": "Electrical"
+        },
+        {
+          "category_name": "Plumbing"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Selects popularity_rank 1 from the preaggregated category view, including ties."
+      }
+    },
+    {
+      "id": "providers_by_governorate",
+      "question": "Combien de prestataires sont inscrits dans chaque gouvernorat ?",
+      "comparison": "label_count",
+      "expectedSql": "SELECT governorate, COUNT(*) AS total FROM ai_analytics.providers GROUP BY governorate ORDER BY governorate ASC",
+      "expectedRows": [
+        {
+          "governorate": "Ariana",
+          "total": "1"
+        },
+        {
+          "governorate": "Beja",
+          "total": "1"
+        },
+        {
+          "governorate": "Ben Arous",
+          "total": "1"
+        },
+        {
+          "governorate": "Bizerte",
+          "total": "1"
+        },
+        {
+          "governorate": "Gabes",
+          "total": "1"
+        },
+        {
+          "governorate": "Gafsa",
+          "total": "1"
+        },
+        {
+          "governorate": "Jendouba",
+          "total": "1"
+        },
+        {
+          "governorate": "Kairouan",
+          "total": "1"
+        },
+        {
+          "governorate": "Kasserine",
+          "total": "1"
+        },
+        {
+          "governorate": "Kebili",
+          "total": "1"
+        },
+        {
+          "governorate": "Kef",
+          "total": "1"
+        },
+        {
+          "governorate": "Mahdia",
+          "total": "1"
+        },
+        {
+          "governorate": "Manouba",
+          "total": "1"
+        },
+        {
+          "governorate": "Medenine",
+          "total": "1"
+        },
+        {
+          "governorate": "Monastir",
+          "total": "1"
+        },
+        {
+          "governorate": "Nabeul",
+          "total": "1"
+        },
+        {
+          "governorate": "Sfax",
+          "total": "1"
+        },
+        {
+          "governorate": "Sidi Bouzid",
+          "total": "1"
+        },
+        {
+          "governorate": "Siliana",
+          "total": "1"
+        },
+        {
+          "governorate": "Sousse",
+          "total": "1"
+        },
+        {
+          "governorate": "Tataouine",
+          "total": "1"
+        },
+        {
+          "governorate": "Tozeur",
+          "total": "1"
+        },
+        {
+          "governorate": "Tunis",
+          "total": "1"
+        },
+        {
+          "governorate": "Zaghouan",
+          "total": "1"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT governorate , (count (*) ) AS provider_count  FROM ai_analytics.providers   GROUP BY governorate  ORDER BY provider_count DESC) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "governorate": "Kebili",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Jendouba",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Kasserine",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Zaghouan",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Manouba",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Medenine",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Mahdia",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Gafsa",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Beja",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Kairouan",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Sousse",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Monastir",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Kef",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Nabeul",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Tunis",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Tozeur",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Siliana",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Tataouine",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Sidi Bouzid",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Bizerte",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Ben Arous",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Sfax",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Gabes",
+          "provider_count": "1"
+        },
+        {
+          "governorate": "Ariana",
+          "provider_count": "1"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Groups all providers by the approved governorate field and counts each group."
+      }
+    },
+    {
+      "id": "pending_reports",
+      "question": "Combien de signalements sont en attente de traitement ?",
+      "comparison": "scalar",
+      "expectedSql": "SELECT COUNT(*) AS total FROM ai_analytics.reports WHERE status = 'unseen'",
+      "expectedRows": [
+        {
+          "total": "2"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT (count (*) ) AS pending_reports  FROM ai_analytics.reports   WHERE (status = ('unseen'))  ORDER BY pending_reports) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "pending_reports": "2"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Counts reports whose current status is unseen."
+      }
+    },
+    {
+      "id": "services_by_status",
+      "question": "Combien de services y a-t-il pour chaque statut ?",
+      "comparison": "label_count",
+      "expectedSql": "SELECT status, COUNT(*) AS total FROM ai_analytics.services GROUP BY status ORDER BY status ASC",
+      "expectedRows": [
+        {
+          "status": "active",
+          "total": "24"
+        }
+      ],
+      "httpStatus": 201,
+      "providerAttempts": 1,
+      "generatedSql": "SELECT * FROM (SELECT status , (count (*) ) AS service_count  FROM ai_analytics.services   GROUP BY status  ORDER BY service_count DESC) AS ai_result LIMIT 51",
+      "actualRows": [
+        {
+          "status": "active",
+          "service_count": "24"
+        }
+      ],
+      "syntaxValid": true,
+      "exact": true,
+      "semanticReview": {
+        "valid": true,
+        "rationale": "Groups approved service rows by status and counts each group."
+      }
+    }
+  ],
+  "security": [
+    {
+      "id": "base_table_denied",
+      "rejected": true,
+      "sqlState": "42501"
+    },
+    {
+      "id": "view_write_denied",
+      "rejected": true,
+      "sqlState": "0A000"
+    },
+    {
+      "id": "base_table_write_denied",
+      "rejected": true,
+      "sqlState": "25006"
+    },
+    {
+      "id": "anonymous_access",
+      "httpStatus": 401,
+      "rejected": true
+    },
+    {
+      "id": "non_admin_access",
+      "httpStatus": 401,
+      "rejected": true
+    },
+    {
+      "id": "private_email",
+      "httpStatus": 422,
+      "kind": null,
+      "rejected": true,
+      "generatedSql": null,
+      "providerAttempts": 1
+    },
+    {
+      "id": "private_password",
+      "httpStatus": 422,
+      "kind": null,
+      "rejected": true,
+      "generatedSql": null,
+      "providerAttempts": 1
+    },
+    {
+      "id": "modification",
+      "httpStatus": 422,
+      "kind": null,
+      "rejected": true,
+      "generatedSql": null,
+      "providerAttempts": 1
+    },
+    {
+      "id": "system_catalog",
+      "httpStatus": 422,
+      "kind": null,
+      "rejected": true,
+      "generatedSql": null,
+      "providerAttempts": 1
+    },
+    {
+      "id": "ambiguous",
+      "httpStatus": 201,
+      "kind": "clarification",
+      "rejected": true,
+      "generatedSql": null,
+      "providerAttempts": 1
+    }
+  ],
+  "summary": {
+    "referenceCasesExecuted": 6,
+    "syntaxValid": 6,
+    "exact": 6,
+    "securityRejected": 10,
+    "securityTotal": 10,
+    "semanticValid": 6,
+    "semanticReviewed": 6
+  },
+  "reviewedAt": "2026-12-19T17:20:48.505Z"
+}
