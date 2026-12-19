@@ -7,6 +7,7 @@ on:
     paths:
       - 'backend/qa/**'
       - 'frontend/src/app/features/public/search/search.component.spec.ts'
+      - 'frontend/tsconfig.sny27.json'
       - '.github/workflows/evaluation2-qa.yml'
 
 permissions:
@@ -104,4 +105,4 @@ jobs:
       - name: Install Angular dependencies
         run: npm ci
       - name: SNY-27 - Angular empty result DOM validation
-        run: npm test -- --watch=false --browsers=ChromeHeadless --include=src/app/features/public/search/search.component.spec.ts
+        run: npm test -- --watch=false --browsers=ChromeHeadless --ts-config=tsconfig.sny27.json --include=src/app/features/public/search/search.component.spec.ts
