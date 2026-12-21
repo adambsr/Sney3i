@@ -1,0 +1,87 @@
+name: Evaluation 2 - QA Xray
+on:
+  push:
+    branches:
+      - 'test/SNY-5-validation-inscription'
+      - 'test/SNY-11-validation-recherche'
+    paths:
+      - 'backend/qa/**'
+      - '.github/workflows/evaluation2-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: home_service_qa
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d home_service_qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/home_service_qa
+      QA_API_BASE: http://127.0.0.1:3000
+      QA_ALLOW_WRITE: '1'
+      APP_PORT: '3000'
+      APP_URL: http://127.0.0.1:4200
+      CORS_ORIGIN: http://127.0.0.1:4200
+      JWT_EXPIRES_IN: 1h
+      SWAGGER_TITLE: Sney3i QA
+      SWAGGER_DESCRIPTION: Disposable regression environment
+      SWAGGER_VERSION: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Prepare isolated database
+        run: docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U postgres -d home_service_qa < backend/docker/db/init.sql
+      - name: Install and compile
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+      - name: Run Xray-linked API regressions
+        working-directory: backend
+        shell: bash
+        run: |
+          set -o pipefail
+          export JWT_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+          node dist/main.js > "$RUNNER_TEMP/sney3i-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for i in {1..40}; do
+            if curl --silent --fail "$QA_API_BASE/categories" > /dev/null; then ready=1; break; fi
+            if ! kill -0 "$server" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            echo 'API not ready; regression results not evaluated.'
+            exit 1
+          fi
+          status=0
+          node --test qa/*.test.cjs | tee "$RUNNER_TEMP/sney3i-regression.tap" || status=$?
+          echo "Simulated cancellation notifications: $(grep -c 'simulated email.*Service request cancelled' "$RUNNER_TEMP/sney3i-server.log" || true)"
+          exit "$status"
+      - name: Preserve TAP results (if tests executed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xray-regression-tap
+          path: ${{ runner.temp }}/sney3i-regression.tap
+          if-no-files-found: ignore
